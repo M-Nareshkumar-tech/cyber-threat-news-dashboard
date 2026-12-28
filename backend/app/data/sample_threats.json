@@ -1,0 +1,226 @@
+[
+  {
+    "title": "CISA Adds Actively Exploited VPN Zero-Day (CVE-2026-1042) to KEV Catalog",
+    "summary": "Federal agencies are ordered to apply an emergency patch within 72 hours as threat actors actively exploit an unauthenticated remote code execution zero-day flaw in enterprise SSL VPN appliances.",
+    "url": "https://www.cisa.gov/news-events/alerts/sample-cve-2026-1042",
+    "source": "CISA Advisories",
+    "days_ago": 0,
+    "hours_ago": 2
+  },
+  {
+    "title": "LockBit Variant Targets Regional Healthcare Networks With Double-Extortion Ransomware",
+    "summary": "A newly observed ransomware campaign deploys file-encrypting payloads after abusing exposed RDP endpoints, threatening to leak stolen patient records unless ransom demands are met.",
+    "url": "https://www.bleepingcomputer.com/news/security/sample-lockbit-healthcare",
+    "source": "BleepingComputer",
+    "days_ago": 0,
+    "hours_ago": 5
+  },
+  {
+    "title": "Spear-Phishing Campaign Impersonates Cloud SSO Login Portals for Credential Harvesting",
+    "summary": "Attackers are distributing malicious email lures styled as urgent MFA reset notices to capture corporate credentials and bypass legacy single-factor authentication.",
+    "url": "https://thehackernews.com/sample-sso-phishing-campaign",
+    "source": "The Hacker News",
+    "days_ago": 0,
+    "hours_ago": 9
+  },
+  {
+    "title": "Critical RCE Vulnerability (CVE-2026-2188, CVSS 9.8) Disclosed in Open-Source CI Runner",
+    "summary": "Security researchers disclosed a critical remote code execution flaw allowing unauthenticated attackers to execute arbitrary commands on self-hosted continuous integration build agents.",
+    "url": "https://www.securityweek.com/sample-ci-runner-rce",
+    "source": "SecurityWeek",
+    "days_ago": 1,
+    "hours_ago": 1
+  },
+  {
+    "title": "New Python Infostealer Malware Discovered Hidden Inside Typosquatted Packages",
+    "summary": "Multiple malicious package uploads targeting developers harvest browser session cookies, SSH keys, and cloud CLI tokens before exfiltrating archives over encrypted webhooks.",
+    "url": "https://www.darkreading.com/sample-python-infostealer",
+    "source": "Dark Reading",
+    "days_ago": 1,
+    "hours_ago": 4
+  },
+  {
+    "title": "Exposed Cloud Storage Bucket Leads to Data Breach Affecting 1.4 Million Retail Customers",
+    "summary": "A misconfigured bucket left order invoices, hashed passwords, and shipping metadata accessible to unauthorized access for nearly three weeks before remediation.",
+    "url": "https://krebsonsecurity.com/sample-retail-data-breach",
+    "source": "Krebs on Security",
+    "days_ago": 1,
+    "hours_ago": 8
+  },
+  {
+    "title": "Browser Engine Zero-Day Exploited in Targeted Watering-Hole Attacks",
+    "summary": "Vendors released an emergency patch addressing a zero-day type-confusion vulnerability actively exploited in the wild against journalists and enterprise engineering teams.",
+    "url": "https://thehackernews.com/sample-browser-zero-day",
+    "source": "The Hacker News",
+    "days_ago": 1,
+    "hours_ago": 14
+  },
+  {
+    "title": "Akira Ransomware Operators Abuse Unpatched Firewall Appliances for Initial Access",
+    "summary": "Incident responders report Akira ransomware affiliates chaining credential stuffing and unpatched firewall vulnerabilities to deploy encryptors across VMware ESXi hosts.",
+    "url": "https://www.bleepingcomputer.com/news/security/sample-akira-esxi",
+    "source": "BleepingComputer",
+    "days_ago": 2,
+    "hours_ago": 2
+  },
+  {
+    "title": "Business Email Compromise Wave Uses AI-Drafted Vendor Invoice Phishing Lures",
+    "summary": "Finance teams across mid-market firms report highly convincing spear-phishing threads impersonating existing suppliers to divert wire transfers via fake login portals.",
+    "url": "https://www.darkreading.com/sample-bec-invoice-phishing",
+    "source": "Dark Reading",
+    "days_ago": 2,
+    "hours_ago": 6
+  },
+  {
+    "title": "PostgreSQL Extension Advisory Highlights Privilege Escalation Vulnerability (CVE-2026-0914)",
+    "summary": "Database administrators are urged to update a popular monitoring extension to resolve a privilege escalation flaw that allows read-only users to inspect sensitive configuration tables.",
+    "url": "https://www.cisa.gov/news-events/alerts/sample-cve-2026-0914",
+    "source": "CISA Advisories",
+    "days_ago": 2,
+    "hours_ago": 11
+  },
+  {
+    "title": "Cross-Platform Botnet Malware Expands to IoT Routers and Smart Office Cameras",
+    "summary": "A modular botnet loader leverages default administrative passwords to enlist compromised devices into distributed denial-of-service clusters.",
+    "url": "https://isc.sans.edu/diary/sample-iot-botnet-expansion",
+    "source": "SANS ISC",
+    "days_ago": 2,
+    "hours_ago": 15
+  },
+  {
+    "title": "Telecom Vendor Confirms Data Breach After Contractor Portal Unauthorized Access",
+    "summary": "Attackers leveraged leaked credentials from a third-party vendor to access internal ticketing data and exfiltrated support logs containing subscriber phone metadata.",
+    "url": "https://krebsonsecurity.com/sample-telecom-breach",
+    "source": "Krebs on Security",
+    "days_ago": 3,
+    "hours_ago": 1
+  },
+  {
+    "title": "Critical Authentication Bypass Flaw (CVE-2026-3310) Impacts Enterprise Backup Servers",
+    "summary": "An unauthenticated authentication bypass vulnerability enables attackers to forge admin API tokens and delete immutable backup snapshots if exposed to the internet.",
+    "url": "https://www.securityweek.com/sample-backup-auth-bypass",
+    "source": "SecurityWeek",
+    "days_ago": 3,
+    "hours_ago": 5
+  },
+  {
+    "title": "QR-Code Quishing Emails Bypass Secure Email Gateways to Target Mobile Users",
+    "summary": "New phishing campaigns embed malicious QR codes inside PDF attachments to redirect employees to credential harvesting pages outside corporate desktop browser protections.",
+    "url": "https://www.bleepingcomputer.com/news/security/sample-quishing-pdf",
+    "source": "BleepingComputer",
+    "days_ago": 3,
+    "hours_ago": 9
+  },
+  {
+    "title": "Play Ransomware Gang Releases New Linux Encryptor With Faster Multi-Threaded I/O",
+    "summary": "Threat analysts observed an updated Play ransomware binary built to evade endpoint logging and accelerate encryption on virtualized Linux storage servers.",
+    "url": "https://thehackernews.com/sample-play-ransomware-linux",
+    "source": "The Hacker News",
+    "days_ago": 3,
+    "hours_ago": 16
+  },
+  {
+    "title": "Weekly Patch Roundup: Hardening Guidance for Kubernetes Ingress Controllers",
+    "summary": "Cloud security teams released an informational guidance report covering TLS defaults, header sanitization, and RBAC hardening best practices for cluster operators.",
+    "url": "https://www.cisa.gov/news-events/alerts/sample-k8s-hardening-guidance",
+    "source": "CISA Advisories",
+    "days_ago": 4,
+    "hours_ago": 2
+  },
+  {
+    "title": "Android Spyware Disguised as PDF Scanner App Found With Backdoor Capabilities",
+    "summary": "Researchers uncovered a spyware trojan distributed via unofficial app stores capable of recording notifications, collecting contacts, and receiving remote backdoor commands.",
+    "url": "https://www.securityweek.com/sample-android-spyware",
+    "source": "SecurityWeek",
+    "days_ago": 4,
+    "hours_ago": 7
+  },
+  {
+    "title": "SQL Injection Flaw (CVE-2026-1755) Patched in Self-Hosted Helpdesk Platform",
+    "summary": "Administrators should apply the latest maintenance release to fix a medium-risk SQL injection vulnerability affecting ticket search parameters.",
+    "url": "https://isc.sans.edu/diary/sample-helpdesk-sqli",
+    "source": "SANS ISC",
+    "days_ago": 4,
+    "hours_ago": 12
+  },
+  {
+    "title": "Logistics Provider Discloses Data Leak After Misconfigured Elasticsearch Cluster",
+    "summary": "Security researchers flagged an exposed database containing 420,000 shipment tracking records and partner API keys; the instance has since been secured.",
+    "url": "https://www.darkreading.com/sample-logistics-data-leak",
+    "source": "Dark Reading",
+    "days_ago": 4,
+    "hours_ago": 18
+  },
+  {
+    "title": "Supply Chain Attack Targets Popular JavaScript Build Plugin With Wiper Payload",
+    "summary": "Maintainers yanked a compromised release after a critical supply chain attack injected a destructive wiper script designed to corrupt CI artifact directories.",
+    "url": "https://krebsonsecurity.com/sample-js-supply-chain-wiper",
+    "source": "Krebs on Security",
+    "days_ago": 5,
+    "hours_ago": 2
+  },
+  {
+    "title": "Smishing Campaign Delivers Fake Toll Road Messages Seeking Payment Credentials",
+    "summary": "Automated SMS phishing kits impersonating regional transport agencies direct mobile users to typosquatting checkout domains designed to steal card numbers.",
+    "url": "https://www.bleepingcomputer.com/news/security/sample-toll-smishing",
+    "source": "BleepingComputer",
+    "days_ago": 5,
+    "hours_ago": 6
+  },
+  {
+    "title": "Defensive Research Report: Trends in Enterprise Passkey Adoption and Mitigation",
+    "summary": "An industry summary report evaluates MFA fatigue reduction, phishing-resistant FIDO2 rollouts, and practical mitigation checkpoints for hybrid workplaces.",
+    "url": "https://www.darkreading.com/sample-passkey-adoption-report",
+    "source": "Dark Reading",
+    "days_ago": 5,
+    "hours_ago": 11
+  },
+  {
+    "title": "Unpatched Enterprise Router Zero-Day Exploited to Deploy Persistent Backdoor",
+    "summary": "Network defenders warn of a zero-day command injection vulnerability in edge routing firmware enabling persistent rootkit-style implants across branch offices.",
+    "url": "https://thehackernews.com/sample-router-zero-day",
+    "source": "The Hacker News",
+    "days_ago": 5,
+    "hours_ago": 17
+  },
+  {
+    "title": "Ransomware Awareness Bulletin: Offline Immutable Backups Best Practices",
+    "summary": "CISA published a defensive awareness bulletin outlining tabletop exercises and recovery validation guidance to strengthen resilience against extortion groups.",
+    "url": "https://www.cisa.gov/news-events/alerts/sample-backup-best-practices",
+    "source": "CISA Advisories",
+    "days_ago": 6,
+    "hours_ago": 1
+  },
+  {
+    "title": "Memory Corruption Vulnerability (CVE-2026-0412) Fixed in Industrial OPC-UA Stack",
+    "summary": "Industrial control operators are advised to schedule a patch window for a buffer overflow vulnerability that could trigger service denial on affected gateways.",
+    "url": "https://www.securityweek.com/sample-opcua-cve-2026-0412",
+    "source": "SecurityWeek",
+    "days_ago": 6,
+    "hours_ago": 5
+  },
+  {
+    "title": "Cloud Credential Theft Leads to Data Breach at Mid-Size SaaS Analytics Startup",
+    "summary": "Exposed developer access tokens enabled attackers to query staging warehouses and download customer data exposed in unencrypted CSV exports.",
+    "url": "https://krebsonsecurity.com/sample-saas-credential-breach",
+    "source": "Krebs on Security",
+    "days_ago": 6,
+    "hours_ago": 10
+  },
+  {
+    "title": "Stealer Malware Bundled Inside Pirated Productivity Installers Targets Students",
+    "summary": "University IT teams noted a rise in stealer malware infections hidden inside cracked document editors that harvest saved browser passwords and crypto wallets.",
+    "url": "https://isc.sans.edu/diary/sample-cracked-installer-stealer",
+    "source": "SANS ISC",
+    "days_ago": 6,
+    "hours_ago": 14
+  },
+  {
+    "title": "Quarterly Security Update: TLS 1.3 Cipher Suite Recommendations & Summary",
+    "summary": "A lightweight informational update summarizing deprecated cipher removal timelines, certificate automation tooling, and endpoint hardening best practices.",
+    "url": "https://www.cisa.gov/news-events/alerts/sample-tls-summary",
+    "source": "CISA Advisories",
+    "days_ago": 6,
+    "hours_ago": 19
+  }
+]

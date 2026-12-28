@@ -1,0 +1,253 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Phase 1 — Calm, Executive 90/7/3 Design Token System
+   90% Neutrals | 7% Steel Blue Accent | 3% Semantic Risk Signals
+   ========================================================================== */
+
+:root {
+  --soc-bg: #edf0f5;
+  --soc-sidebar: #f5f7fa;
+  --soc-card: #ffffff;
+  --soc-elevated: #f8fafc;
+  --soc-border: #d8e0ea;
+  --soc-text: #0f172a;
+  --soc-muted: #475569;
+  --soc-accent: #2563eb;
+  --soc-accent-soft: rgba(37, 99, 235, 0.08);
+  --soc-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px -6px rgba(15, 23, 42, 0.08);
+}
+
+.dark {
+  --soc-bg: #0b0d12;
+  --soc-sidebar: #0e1118;
+  --soc-card: #12161f;
+  --soc-elevated: #181d28;
+  --soc-border: rgba(255, 255, 255, 0.08);
+  --soc-text: #f1f5f9;
+  --soc-muted: #94a3b8;
+  --soc-accent: #3b82f6;
+  --soc-accent-soft: rgba(59, 130, 246, 0.12);
+  --soc-card-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.7);
+}
+
+@layer base {
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--soc-bg);
+    color: var(--soc-text);
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: var(--soc-bg);
+    color: var(--soc-text);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Prevent iOS Safari zoom when focusing inputs on mobile */
+  @media (max-width: 640px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="url"],
+    input[type="search"],
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Match browser autofill inputs to dark theme surface */
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus,
+  .dark input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #181d28 inset !important;
+    -webkit-text-fill-color: #f1f5f9 !important;
+    caret-color: #f1f5f9 !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+/* Calm neutral canvas — no rainbow glows or distracting grid noise */
+.soc-grid-bg {
+  background-color: var(--soc-bg);
+  background-image: none;
+}
+
+.dark .soc-grid-bg {
+  background-color: var(--soc-bg);
+  background-image: none;
+}
+
+/* Standardized card surface (clear contrast in both Light & Dark) */
+.soc-panel {
+  background-color: var(--soc-card);
+  border: 1px solid var(--soc-border);
+  box-shadow: var(--soc-card-shadow);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.dark .soc-panel {
+  background-color: var(--soc-card);
+  border: 1px solid var(--soc-border);
+  box-shadow: var(--soc-card-shadow);
+}
+
+/* Restrained executive hero surface */
+.soc-hero {
+  background-color: var(--soc-card);
+  border: 1px solid var(--soc-border);
+  box-shadow: var(--soc-card-shadow);
+}
+
+.dark .soc-hero {
+  background-color: var(--soc-card);
+  border: 1px solid var(--soc-border);
+  box-shadow: var(--soc-card-shadow);
+}
+
+.soc-text-glow {
+  text-shadow: none;
+}
+
+/* Calm hover border instead of sweeping light sheen */
+.soc-panel-hover {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.soc-panel-hover:hover {
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+.dark .soc-panel-hover:hover {
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+/* Clean, minimal scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+/* ==========================================================================
+   Purposeful Motion Only (Zero Ambient Clutter)
+   ========================================================================== */
+
+/* Smooth horizontal ticker marquee */
+@keyframes soc-marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-soc-marquee {
+  display: flex;
+  width: max-content;
+  animation: soc-marquee 48s linear infinite;
+}
+
+.animate-soc-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle content entrance */
+@keyframes soc-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: soc-fade-up 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-1 { animation-delay: 20ms; }
+.stagger-2 { animation-delay: 50ms; }
+.stagger-3 { animation-delay: 80ms; }
+.stagger-4 { animation-delay: 110ms; }
+
+/* Neutralized ambient distracting orbs & concentric logo rings */
+.animate-soc-breathe {
+  opacity: 0.25;
+}
+
+.animate-soc-ring {
+  opacity: 0;
+}
+
+/* Subtle bookmark feedback */
+@keyframes soc-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+.active-pop:active {
+  animation: soc-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Linear-style top progress bar during active feed sync */
+@keyframes soc-progress-slide {
+  0% { transform: translateX(-100%) scaleX(0.35); }
+  50% { transform: translateX(40%) scaleX(0.65); }
+  100% { transform: translateX(220%) scaleX(0.35); }
+}
+
+.animate-soc-progress {
+  animation: soc-progress-slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Tactical radar sweep (kept solely for Analytics radar scope) */
+@keyframes soc-radar-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-soc-radar {
+  transform-origin: 150px 150px;
+  animation: soc-radar-sweep 7.5s linear infinite;
+}
+
+/* Accessibility: respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-soc-marquee,
+  .animate-soc-progress,
+  .animate-soc-radar,
+  .animate-slide-in-right,
+  .animate-toast-in,
+  .animate-fade-in {
+    animation: none !important;
+  }
+}
