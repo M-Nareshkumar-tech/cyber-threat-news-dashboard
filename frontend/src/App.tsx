@@ -72,6 +72,8 @@ export function App() {
   const [stackOpen, setStackOpen] = useState(false);
   const [stackItems, setStackItems] = useState<string[]>(() => loadGuestStack());
   const [myStackOnly, setMyStackOnly] = useState(false);
+  const [kevOnly, setKevOnly] = useState(false);
+  const [kevCveIds, setKevCveIds] = useState<Set<string>>(() => new Set());
   const [unreadAlertCount, setUnreadAlertCount] = useState(0);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>("");
@@ -406,12 +408,42 @@ export function App() {
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTERS);
     setMyStackOnly(false);
+    setKevOnly(false);
   };
 
   const mode = analytics?.mode ?? "offline_sample";
 
   // Memoized pool & filter computations (keeps typing/scrolling 60fps across 1,200+ alerts)
   const basePool = allAlerts.length > 0 ? allAlerts : threats;
+
+  // Cross-reference unique CVE IDs across live alerts against official CISA KEV catalog
+  useEffect(() => {
+    const cveRe = /\bCVE-\d{4}-\d{4,7}\b/gi;
+    const found = new Set<string>();
+    for (const a of basePool) {
+      const hits = `${a.title} ${a.summary}`.match(cveRe);
+      if (hits) {
+        for (const h of hits) found.add(h.toUpperCase());
+      }
+    }
+    const list = Array.from(found).slice(0, 200);
+    if (list.length === 0) return;
+
+    let cancelled = false;
+    api
+      .matchKevIds(list)
+      .then((res) => {
+        if (!cancelled && res.available) {
+          setKevCveIds(new Set(res.matched_kev_ids));
+        }
+      })
+      .catch(() => {
+        // Silent graceful fallback if CISA catalog is unreachable
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [basePool]);
 
   const stackMatchCount = useMemo(() => {
     if (stackItems.length === 0) return 0;
@@ -422,10 +454,31 @@ export function App() {
     return count;
   }, [basePool, stackItems]);
 
+  const kevMatchCount = useMemo(() => {
+    if (kevCveIds.size === 0) return 0;
+    const cveRe = /\bCVE-\d{4}-\d{4,7}\b/gi;
+    let count = 0;
+    for (const a of basePool) {
+      const hits = `${a.title} ${a.summary}`.match(cveRe);
+      if (hits && hits.some((h) => kevCveIds.has(h.toUpperCase()))) count += 1;
+    }
+    return count;
+  }, [basePool, kevCveIds]);
+
   const displayedThreats = useMemo(() => {
-    if (!myStackOnly || stackItems.length === 0) return threats;
-    return threats.filter((a) => matchAlertToStack(a, stackItems).length > 0);
-  }, [threats, myStackOnly, stackItems]);
+    let list = threats;
+    if (myStackOnly && stackItems.length > 0) {
+      list = list.filter((a) => matchAlertToStack(a, stackItems).length > 0);
+    }
+    if (kevOnly && kevCveIds.size > 0) {
+      const cveRe = /\bCVE-\d{4}-\d{4,7}\b/gi;
+      list = list.filter((a) => {
+        const hits = `${a.title} ${a.summary}`.match(cveRe);
+        return Boolean(hits && hits.some((h) => kevCveIds.has(h.toUpperCase())));
+      });
+    }
+    return list;
+  }, [threats, myStackOnly, stackItems, kevOnly, kevCveIds]);
 
   // Dynamically compute severity pill counts scoped to active Search / Type / Source / Tab filters
   const severityCounts = useMemo(() => {
@@ -589,6 +642,7 @@ export function App() {
                           .slice(0, 12)}
                         title="Recent Priority Alerts"
                         stackItems={stackItems}
+                        kevCveIds={kevCveIds}
                         onSelect={setSelectedAlert}
                         onToggleBookmark={handleToggleBookmark}
                       />
@@ -634,6 +688,9 @@ export function App() {
                 stackConfigured={stackItems.length > 0}
                 onToggleMyStack={() => setMyStackOnly((prev) => !prev)}
                 onOpenStackModal={() => setStackOpen(true)}
+                kevOnly={kevOnly}
+                kevMatchCount={kevMatchCount}
+                onToggleKevOnly={() => setKevOnly((prev) => !prev)}
                 searchInputRef={searchInputRef}
                 onChange={setFilters}
                 onReset={handleResetFilters}
@@ -652,8 +709,15 @@ export function App() {
               ) : (
                 <ThreatTable
                   alerts={displayedThreats}
-                  title={myStackOnly ? "Alerts Affecting Your Stack" : "All Tracked Threat Alerts"}
+                  title={
+                    kevOnly
+                      ? "CISA Known Exploited Vulnerabilities (KEV)"
+                      : myStackOnly
+                        ? "Alerts Affecting Your Stack"
+                        : "All Tracked Threat Alerts"
+                  }
                   stackItems={stackItems}
+                  kevCveIds={kevCveIds}
                   onSelect={setSelectedAlert}
                   onToggleBookmark={handleToggleBookmark}
                 />

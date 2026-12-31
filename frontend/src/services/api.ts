@@ -278,6 +278,16 @@ export const api = {
     );
   },
 
+  matchKevIds(cveIds: string[]) {
+    return request<{ available: boolean; matched_kev_ids: string[] }>(
+      "/api/enrichment/kev/match",
+      {
+        method: "POST",
+        body: JSON.stringify({ cve_ids: cveIds }),
+      }
+    );
+  },
+
   async downloadCsv(filters: Partial<ThreatFilters> = {}) {
     const query = buildQuery({
       q: filters.q,

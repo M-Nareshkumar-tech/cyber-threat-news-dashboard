@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { Layers, RotateCcw, Search, X } from "lucide-react";
+import { Layers, RotateCcw, Search, ShieldAlert, X } from "lucide-react";
 import type { ThreatFilters } from "../types/threat";
 
 const THREAT_TYPES = [
@@ -38,6 +38,9 @@ interface FilterBarProps {
   stackConfigured: boolean;
   onToggleMyStack: () => void;
   onOpenStackModal: () => void;
+  kevOnly: boolean;
+  kevMatchCount: number;
+  onToggleKevOnly: () => void;
   searchInputRef?: RefObject<HTMLInputElement>;
   onChange: (next: ThreatFilters) => void;
   onReset: () => void;
@@ -53,6 +56,9 @@ export function FilterBar({
   stackConfigured,
   onToggleMyStack,
   onOpenStackModal,
+  kevOnly,
+  kevMatchCount,
+  onToggleKevOnly,
   searchInputRef,
   onChange,
   onReset,
@@ -63,7 +69,8 @@ export function FilterBar({
     filters.severity !== "All" ||
     filters.threat_type !== "All" ||
     filters.source !== "All" ||
-    myStackOnly;
+    myStackOnly ||
+    kevOnly;
 
   const activePreset = PRESETS.find(
     (p) => p.threat_type === filters.threat_type && p.severity === filters.severity
@@ -268,6 +275,26 @@ export function FilterBar({
               </span>
             )}
           </button>
+
+          {/* One-Click CISA KEV Verified Filter Pill */}
+          {kevMatchCount > 0 && (
+            <button
+              type="button"
+              onClick={onToggleKevOnly}
+              title="Show only alerts referencing verified CISA Known Exploited Vulnerabilities"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                kevOnly
+                  ? "bg-rose-600 text-white border-rose-600"
+                  : "border-rose-500/30 bg-rose-500/[0.06] text-rose-700 dark:text-rose-300 hover:bg-rose-500/15"
+              }`}
+            >
+              <ShieldAlert className="h-3 w-3" />
+              <span>CISA KEV</span>
+              <span className="font-mono tabular-nums text-[10px] opacity-90">
+                {kevMatchCount}
+              </span>
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">

@@ -1,14 +1,28 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { Bookmark, ChevronDown, ChevronRight, Clock, ExternalLink, GitMerge, Layers, LayoutGrid, List } from "lucide-react";
+import { Bookmark, ChevronDown, ChevronRight, Clock, ExternalLink, GitMerge, Layers, LayoutGrid, List, ShieldAlert } from "lucide-react";
 import type { ThreatAlert } from "../types/threat";
 import { SeverityBadge, ThreatTypeBadge } from "./Badges";
 import { matchAlertToStack } from "../utils/stackMatcher";
 import { clusterAlerts } from "../utils/storyClusterer";
 
+const KEV_CVE_RE = /\bCVE-\d{4}-\d{4,7}\b/gi;
+
+function findKevHit(alert: ThreatAlert, kevCveIds?: Set<string>): string | null {
+  if (!kevCveIds || kevCveIds.size === 0) return null;
+  const matches = `${alert.title} ${alert.summary}`.match(KEV_CVE_RE);
+  if (!matches) return null;
+  for (const m of matches) {
+    const upper = m.toUpperCase();
+    if (kevCveIds.has(upper)) return upper;
+  }
+  return null;
+}
+
 interface ThreatTableProps {
   alerts: ThreatAlert[];
   title?: string;
   stackItems?: string[];
+  kevCveIds?: Set<string>;
   onSelect: (alert: ThreatAlert) => void;
   onToggleBookmark: (id: number) => void;
 }
@@ -40,6 +54,7 @@ export function ThreatTable({
   alerts,
   title = "Threat Alerts Feed",
   stackItems = [],
+  kevCveIds,
   onSelect,
   onToggleBookmark,
 }: ThreatTableProps) {
@@ -166,6 +181,7 @@ export function ThreatTable({
               {displayedAlerts.map((alert, rowIdx) => {
                 const isHigh = alert.severity === "High";
                 const stackMatches = matchAlertToStack(alert, stackItems);
+                const kevHit = findKevHit(alert, kevCveIds);
                 const cluster = groupSimilar ? displayedClusters[rowIdx] : null;
                 const hasRelated = Boolean(cluster && cluster.related.length > 0);
                 const isExpanded = Boolean(cluster && expandedClusters.has(cluster.id));
@@ -204,6 +220,15 @@ export function ThreatTable({
                               {cluster.sources.length} source{cluster.sources.length !== 1 ? "s" : ""} ·{" "}
                               {cluster.related.length + 1} reports
                             </button>
+                          )}
+                          {kevHit && (
+                            <span
+                              title={`Verified in CISA Known Exploited Vulnerabilities catalog (${kevHit})`}
+                              className="shrink-0 inline-flex items-center gap-1 rounded border border-rose-500/35 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-rose-700 dark:text-rose-300"
+                            >
+                              <ShieldAlert className="h-2.5 w-2.5" />
+                              KEV · {kevHit}
+                            </span>
                           )}
                           {stackMatches.length > 0 && (
                             <span className="shrink-0 inline-flex items-center gap-1 rounded border border-blue-500/25 bg-blue-600/10 px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#2563eb] dark:text-[#60a5fa]">
@@ -316,6 +341,7 @@ export function ThreatTable({
           {displayedAlerts.map((alert) => {
             const isHigh = alert.severity === "High";
             const stackMatches = matchAlertToStack(alert, stackItems);
+            const kevHit = findKevHit(alert, kevCveIds);
             return (
               <article
                 key={alert.id}
@@ -353,6 +379,15 @@ export function ThreatTable({
                 </div>
 
                 <div className="flex-1 space-y-1.5">
+                  {kevHit && (
+                    <span
+                      title={`Verified in CISA Known Exploited Vulnerabilities catalog (${kevHit})`}
+                      className="inline-flex items-center gap-1 mr-1.5 rounded border border-rose-500/35 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-rose-700 dark:text-rose-300"
+                    >
+                      <ShieldAlert className="h-2.5 w-2.5" />
+                      KEV · {kevHit}
+                    </span>
+                  )}
                   {stackMatches.length > 0 && (
                     <span className="inline-flex items-center gap-1 rounded border border-blue-500/25 bg-blue-600/10 px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#2563eb] dark:text-[#60a5fa]">
                       <Layers className="h-2.5 w-2.5" />
