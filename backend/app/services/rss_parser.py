@@ -113,6 +113,22 @@ def _make_external_id(source: str, title: str, url: str) -> str:
     return hashlib.sha256(seed).hexdigest()[:32]
 
 
+TZINFOS: Dict[str, int] = {
+    "UTC": 0,
+    "GMT": 0,
+    "CET": 3600,
+    "CEST": 7200,
+    "EST": -18000,
+    "EDT": -14400,
+    "CST": -21600,
+    "CDT": -18000,
+    "MST": -25200,
+    "MDT": -21600,
+    "PST": -28800,
+    "PDT": -25200,
+}
+
+
 def _parse_pub_date(entry: Any) -> datetime:
     for field in ("published", "updated", "created"):
         val = getattr(entry, field, None)
@@ -120,7 +136,7 @@ def _parse_pub_date(entry: Any) -> datetime:
             val = entry.get(field)
         if val:
             try:
-                dt = date_parser.parse(val)
+                dt = date_parser.parse(val, tzinfos=TZINFOS)
                 if dt.tzinfo is None:
                     dt = dt.replace(tzinfo=timezone.utc)
                 return dt.astimezone(timezone.utc)

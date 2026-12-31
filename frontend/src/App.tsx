@@ -85,6 +85,14 @@ export function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isTableLoading, setIsTableLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [autoSync, setAutoSync] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem("threatwatch_autosync");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
   const [error, setError] = useState<string | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -233,8 +241,9 @@ export function App() {
     loadThreats(activeTab === "bookmarks");
   }, [activeTab, loadThreats]);
 
-  // Continuous live background sync every 3 minutes — pulls fresh RSS updates automatically
+  // Controllable background auto-sync (5m interval)
   useEffect(() => {
+    if (!autoSync) return;
     const interval = setInterval(async () => {
       try {
         const res = await api.syncFeeds();
@@ -251,9 +260,9 @@ export function App() {
       } catch {
         // Silent retry on next interval so UX is never interrupted
       }
-    }, 3 * 60 * 1000);
+    }, 5 * 60 * 1000);
     return () => clearInterval(interval);
-  }, [activeTab, loadCoreData, loadThreats, showToast]);
+  }, [autoSync, activeTab, loadCoreData, loadThreats, showToast]);
 
   const handleSync = async () => {
     setIsSyncing(true);
@@ -426,7 +435,7 @@ export function App() {
         for (const h of hits) found.add(h.toUpperCase());
       }
     }
-    const list = Array.from(found).slice(0, 200);
+    const list = Array.from(found).slice(0, 500);
     if (list.length === 0) return;
 
     let cancelled = false;
@@ -536,10 +545,26 @@ export function App() {
         <Header
           mode={mode}
           isSyncing={isSyncing}
+          autoSync={autoSync}
           darkMode={darkMode}
           lastSyncedAt={lastSyncedAt}
           user={user}
           onSync={handleSync}
+          onToggleAutoSync={() => {
+            setAutoSync((prev) => {
+              const next = !prev;
+              try {
+                localStorage.setItem("threatwatch_autosync", String(next));
+              } catch {
+                // Ignore storage errors
+              }
+              showToast(
+                next ? "Auto-sync enabled (every 5m)." : "Auto-sync paused.",
+                "info"
+              );
+              return next;
+            });
+          }}
           onToggleTheme={() => setDarkMode((d) => !d)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onExportCsv={handleExportCsv}

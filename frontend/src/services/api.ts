@@ -288,6 +288,16 @@ export const api = {
     );
   },
 
+  fetchKevSummary() {
+    return request<{
+      available: boolean;
+      catalog_version: string;
+      date_released: string;
+      total_known_exploited: number;
+      checked_at: string;
+    }>("/api/enrichment/kev/summary");
+  },
+
   async downloadCsv(filters: Partial<ThreatFilters> = {}) {
     const query = buildQuery({
       q: filters.q,

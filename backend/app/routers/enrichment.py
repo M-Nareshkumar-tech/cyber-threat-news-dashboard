@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/enrichment", tags=["enrichment"])
 
 
 class KevMatchRequest(BaseModel):
-    cve_ids: List[str] = Field(default_factory=list, max_length=200)
+    cve_ids: List[str] = Field(default_factory=list, max_length=500)
 
 
 @router.get("/kev/summary")

@@ -4,10 +4,12 @@ import type { UserProfile } from "../types/threat";
 interface HeaderProps {
   mode: string;
   isSyncing: boolean;
+  autoSync: boolean;
   darkMode: boolean;
   lastSyncedAt: string | null;
   user: UserProfile | null;
   onSync: () => void;
+  onToggleAutoSync: () => void;
   onToggleTheme: () => void;
   onOpenMobileMenu: () => void;
   onExportCsv: () => void;
@@ -33,10 +35,12 @@ function formatSyncedTooltip(iso: string | null): string {
 export function Header({
   mode,
   isSyncing,
+  autoSync,
   darkMode,
   lastSyncedAt,
   user,
   onSync,
+  onToggleAutoSync,
   onToggleTheme,
   onOpenMobileMenu,
   onOpenAuth,
@@ -100,6 +104,29 @@ export function Header({
           />
           {isLive ? "Live" : "Sample"}
         </span>
+
+        {/* Auto-Sync 5m Toggle (Desktop/Tablet Wallboard Mode) */}
+        <button
+          type="button"
+          onClick={onToggleAutoSync}
+          title={
+            autoSync
+              ? "Auto-sync ON — refreshes all 52 feeds every 5 minutes"
+              : "Enable automatic 5-minute background feed sync"
+          }
+          className={`hidden md:inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-mono font-medium transition-colors shrink-0 ${
+            autoSync
+              ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+              : "border-[#d8e0ea] dark:border-white/[0.09] bg-white dark:bg-[#161a24] text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1e2432]"
+          }`}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              autoSync ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+            }`}
+          />
+          Auto 5m
+        </button>
 
         {/* Sync Feeds (Primary Steel Blue Accent) */}
         <button
