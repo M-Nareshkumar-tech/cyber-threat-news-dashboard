@@ -223,3 +223,26 @@ export interface AlertNotificationsResponse {
   items: AlertNotification[];
   unread_count: number;
 }
+
+export interface CisaKevEntry {
+  cve_id: string;
+  vendor_project: string;
+  product: string;
+  vulnerability_name: string;
+  date_added: string;
+  due_date: string;
+  short_description: string;
+  required_action: string;
+  known_ransomware_campaign_use: string;
+}
+
+export interface CveEnrichmentResponse {
+  cve_id: string;
+  in_cisa_kev: boolean;
+  kev_catalog_available: boolean;
+  kev: CisaKevEntry | null;
+  epss_score: number | null;
+  epss_percentile: number | null;
+  epss_date: string | null;
+  nvd_url: string;
+}

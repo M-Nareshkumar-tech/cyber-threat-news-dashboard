@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { api, ApiError } from "../services/api";
-import type { MitreSigmaResponse, ThreatAlert } from "../types/threat";
+import type { CveEnrichmentResponse, MitreSigmaResponse, ThreatAlert } from "../types/threat";
 import { SeverityBadge, ThreatTypeBadge } from "./Badges";
 import { extractIocs } from "../utils/iocExtractor";
 import { matchAlertToStack } from "../utils/stackMatcher";
@@ -42,6 +42,8 @@ export function ThreatDrawer({
   const [mitreResult, setMitreResult] = useState<MitreSigmaResponse | null>(null);
   const [mitreError, setMitreError] = useState<string | null>(null);
   const [copiedBlock, setCopiedBlock] = useState<"sigma" | "kql" | null>(null);
+  const [cveData, setCveData] = useState<CveEnrichmentResponse | null>(null);
+  const [cveLoading, setCveLoading] = useState(false);
 
   const iocs = useMemo(
     () => (alert ? extractIocs(`${alert.title} ${alert.summary}`) : null),
@@ -68,7 +70,32 @@ export function ThreatDrawer({
     setMitreError(null);
     setMitreLoading(false);
     setCopiedBlock(null);
-  }, [alert?.id]);
+    setCveData(null);
+
+    const primaryCve = iocs?.cves?.[0];
+    if (!primaryCve) {
+      setCveLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setCveLoading(true);
+    api
+      .enrichCve(primaryCve)
+      .then((res) => {
+        if (!cancelled) setCveData(res);
+      })
+      .catch(() => {
+        if (!cancelled) setCveData(null);
+      })
+      .finally(() => {
+        if (!cancelled) setCveLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [alert?.id, iocs?.cves]);
 
   const handleGenerateMitreSigma = async () => {
     if (!alert || mitreLoading) return;
@@ -297,6 +324,96 @@ export function ThreatDrawer({
               </p>
             </div>
           </div>
+
+          {/* Official CISA KEV & FIRST.org EPSS Live CVE Intelligence */}
+          {(cveLoading || cveData) && (
+            <div
+              className={`rounded-xl border p-4 space-y-3 ${
+                cveData?.in_cisa_kev
+                  ? "border-rose-500/35 bg-rose-500/[0.06]"
+                  : "border-[#d8e0ea] dark:border-white/[0.08] bg-white dark:bg-[#151a24]"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                    Live CVE Risk Intelligence
+                  </span>
+                  {cveData && (
+                    <span className="rounded bg-slate-100 dark:bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-700 dark:text-slate-200">
+                      {cveData.cve_id}
+                    </span>
+                  )}
+                </div>
+                {cveData && (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono font-semibold ${
+                      cveData.in_cisa_kev
+                        ? "border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                    }`}
+                  >
+                    {cveData.in_cisa_kev ? "CISA KEV Verified" : "Not in CISA KEV"}
+                  </span>
+                )}
+              </div>
+
+              {cveLoading && (
+                <div className="h-10 rounded-lg bg-slate-200/70 dark:bg-white/[0.06] animate-pulse" />
+              )}
+
+              {cveData && (
+                <div className="space-y-2.5">
+                  {/* EPSS Probability Bar */}
+                  {cveData.epss_score !== null && (
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                        <span className="text-slate-500 dark:text-slate-400">
+                          EPSS 30-day exploit probability
+                        </span>
+                        <span className="font-semibold text-slate-900 dark:text-slate-100">
+                          {(cveData.epss_score * 100).toFixed(2)}%
+                          {cveData.epss_percentile !== null && (
+                            <span className="text-slate-400 dark:text-slate-500 font-normal">
+                              {" "}({Math.round(cveData.epss_percentile * 100)}th pct)
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/[0.08] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            cveData.epss_score >= 0.5
+                              ? "bg-rose-500"
+                              : cveData.epss_score >= 0.1
+                                ? "bg-amber-500"
+                                : "bg-[#2563eb] dark:bg-[#3b82f6]"
+                          }`}
+                          style={{ width: `${Math.max(4, Math.min(100, Math.round(cveData.epss_score * 100)))}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* KEV Action Details */}
+                  {cveData.kev && (
+                    <div className="rounded-lg border border-rose-500/20 bg-white/80 dark:bg-[#0e1118]/70 p-3 space-y-1 text-xs">
+                      <p className="font-medium text-slate-900 dark:text-slate-100">
+                        {cveData.kev.vendor_project} · {cveData.kev.product}
+                      </p>
+                      <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {cveData.kev.required_action}
+                      </p>
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 pt-1 text-[10px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                        {cveData.kev.due_date && <span>Due: {cveData.kev.due_date}</span>}
+                        <span>Ransomware Use: {cveData.kev.known_ransomware_campaign_use}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* One-Click MITRE ATT&CK + Sigma / KQL Generator */}
           <div className="rounded-xl border border-[#d8e0ea] dark:border-white/[0.08] bg-[#f5f7fa] dark:bg-[#181d28] p-4 space-y-4">

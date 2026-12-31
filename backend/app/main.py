@@ -15,6 +15,7 @@ from .routers import (
     assistant,
     auth,
     bookmarks,
+    enrichment,
     export,
     feeds,
     mitre,
@@ -110,6 +111,7 @@ app.include_router(assistant.router)
 app.include_router(mitre.router)
 app.include_router(stack.router)
 app.include_router(alert_rules.router)
+app.include_router(enrichment.router)
 app.include_router(feeds.router)
 app.include_router(bookmarks.router)
 app.include_router(analytics.router)

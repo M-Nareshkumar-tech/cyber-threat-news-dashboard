@@ -8,6 +8,7 @@ import type {
   AssistantStatusResponse,
   AuthResponse,
   BookmarkToggleResponse,
+  CveEnrichmentResponse,
   MitreSigmaResponse,
   SyncStatusResponse,
   ThreatAlert,
@@ -268,6 +269,13 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ notification_id: notificationId ?? null }),
     });
+  },
+
+  // Official CISA KEV & FIRST.org EPSS Enrichment
+  enrichCve(cveId: string) {
+    return request<CveEnrichmentResponse>(
+      `/api/enrichment/cve/${encodeURIComponent(cveId)}`
+    );
   },
 
   async downloadCsv(filters: Partial<ThreatFilters> = {}) {
