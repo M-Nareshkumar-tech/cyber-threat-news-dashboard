@@ -1,5 +1,6 @@
 # Cyber Threat News Dashboard (`ThreatWatch`)
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-cyber--threat--news--dashboard.vercel.app-2563eb?logo=vercel&logoColor=white)](https://cyber-threat-news-dashboard.vercel.app)
 [![CI](https://github.com/M-Nareshkumar-tech/cyber-threat-news-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/M-Nareshkumar-tech/cyber-threat-news-dashboard/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -13,6 +14,8 @@ An enterprise-grade, full-stack **SOC Threat Intelligence Platform** built by **
 
 It aggregates **52 verified official cybersecurity RSS feeds** in parallel (`1,290+` live alerts), enriches CVEs live against **CISA KEV** & **FIRST.org EPSS**, correlates duplicate stories across sources, tracks **23 major threat actor campaigns**, maps alerts to **MITRE ATT&CK**, exports **OASIS STIX 2.1** bundles, enforces **OWASP Top 10** security hardening, and includes a multimodal **Gemini AI Threat Copilot**.
 
+> **Live Demo:** [https://cyber-threat-news-dashboard.vercel.app](https://cyber-threat-news-dashboard.vercel.app) *(first load may take ~30s while the free-tier Render backend wakes up)*
+>
 > **Safe & Compliant:** Performs passive aggregation of public cybersecurity RSS feeds and official vulnerability catalogs only. Zero active scanning, zero exploitation, and zero hardcoded secrets.
 
 ---
