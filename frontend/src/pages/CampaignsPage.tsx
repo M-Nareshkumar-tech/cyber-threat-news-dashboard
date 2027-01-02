@@ -252,7 +252,10 @@ export function CampaignsPage({
 
                 <div className="space-y-2 pt-2 border-t border-[#d8e0ea]/70 dark:border-white/[0.06]">
                   <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
-                    <span>{c.totalAlerts} reports · {c.sources.length} sources</span>
+                    <span>
+                      {c.totalAlerts} {c.totalAlerts === 1 ? "report" : "reports"} ·{" "}
+                      {c.sources.length} {c.sources.length === 1 ? "source" : "sources"}
+                    </span>
                     <span className="text-[#2563eb] dark:text-[#60a5fa] font-semibold">
                       {c.confidenceScore}% conf
                     </span>
