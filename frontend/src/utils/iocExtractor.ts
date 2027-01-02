@@ -26,6 +26,16 @@ const IGNORED_DOMAINS = new Set([
   "grahamcluley.com",
   "isc.sans.edu",
   "cisa.gov",
+  // Common software/framework names that resemble TLDs in article prose
+  "asp.net",
+  "vb.net",
+  "dot.net",
+  "socket.io",
+  "node.js",
+  "next.js",
+  "nuxt.js",
+  "react.js",
+  "vue.js",
 ]);
 
 function unique(list: string[]): string[] {
