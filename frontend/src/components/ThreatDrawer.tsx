@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Fingerprint,
   Globe,
+  Link2,
   ShieldCheck,
   Sparkles,
   Tag,
@@ -19,10 +20,17 @@ import type { CveEnrichmentResponse, MitreSigmaResponse, ThreatAlert } from "../
 import { SeverityBadge, ThreatTypeBadge } from "./Badges";
 import { extractIocs } from "../utils/iocExtractor";
 import { matchAlertToStack } from "../utils/stackMatcher";
+import {
+  TRIAGE_META,
+  type AlertTriageRecord,
+  type TriageStatus,
+} from "../utils/triageStore";
 
 interface ThreatDrawerProps {
   alert: ThreatAlert | null;
   stackItems?: string[];
+  triageRecord?: AlertTriageRecord;
+  onUpdateTriage?: (alertId: number, status: TriageStatus, note: string) => void;
   onClose: () => void;
   onToggleBookmark: (id: number) => void;
   onCopied?: (msg: string) => void;
@@ -32,6 +40,8 @@ interface ThreatDrawerProps {
 export function ThreatDrawer({
   alert,
   stackItems = [],
+  triageRecord,
+  onUpdateTriage,
   onClose,
   onToggleBookmark,
   onCopied,
@@ -44,6 +54,23 @@ export function ThreatDrawer({
   const [copiedBlock, setCopiedBlock] = useState<"sigma" | "kql" | null>(null);
   const [cveData, setCveData] = useState<CveEnrichmentResponse | null>(null);
   const [cveLoading, setCveLoading] = useState(false);
+  const [noteDraft, setNoteDraft] = useState("");
+  const currentStatus: TriageStatus = triageRecord?.status ?? "new";
+
+  useEffect(() => {
+    setNoteDraft(triageRecord?.note ?? "");
+  }, [alert?.id, triageRecord?.note]);
+
+  const handleCopyShareLink = async () => {
+    if (!alert) return;
+    const shareUrl = `${window.location.origin}/?alert=${alert.id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      onCopied?.("Direct alert permalink copied!");
+    } catch {
+      onCopied?.("Clipboard permission denied.");
+    }
+  };
 
   const iocs = useMemo(
     () => (alert ? extractIocs(`${alert.title} ${alert.summary}`) : null),
@@ -193,7 +220,16 @@ export function ThreatDrawer({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              title="Copy direct link to this alert"
+              aria-label="Copy direct link"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-[#2563eb] dark:hover:text-[#60a5fa] hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+            >
+              <Link2 className="h-4 w-4" />
+            </button>
             <kbd className="hidden sm:inline-flex rounded border border-[#d8e0ea] dark:border-white/[0.09] bg-[#f5f7fa] dark:bg-[#181d28] px-1.5 py-0.5 text-[10px] font-mono text-slate-500 dark:text-slate-400">
               ESC
             </kbd>
@@ -324,6 +360,59 @@ export function ThreatDrawer({
               </p>
             </div>
           </div>
+
+          {/* Analyst Triage Workflow Status & Investigation Notes */}
+          {onUpdateTriage && (
+            <div className="rounded-xl border border-[#d8e0ea] dark:border-white/[0.08] bg-[#f5f7fa] dark:bg-[#181d28] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                  Analyst Triage Workflow
+                </h3>
+                {triageRecord?.updatedAt && (
+                  <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                    Saved
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {(["new", "investigating", "resolved", "dismissed"] as TriageStatus[]).map(
+                  (st) => {
+                    const meta = TRIAGE_META[st];
+                    const active = currentStatus === st;
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => onUpdateTriage(alert.id, st, noteDraft)}
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                          active
+                            ? meta.activeClass
+                            : "border-[#d8e0ea] dark:border-white/[0.08] bg-white dark:bg-[#12161f] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                        }`}
+                      >
+                        <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+                        {meta.label}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+
+              <textarea
+                rows={2}
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                onBlur={() => {
+                  if (noteDraft !== (triageRecord?.note ?? "")) {
+                    onUpdateTriage(alert.id, currentStatus, noteDraft);
+                  }
+                }}
+                placeholder="Add personal analyst notes, ticket ID, or remediation status..."
+                className="w-full rounded-lg border border-[#d8e0ea] dark:border-white/[0.10] bg-white dark:bg-[#0e1118] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 resize-none"
+              />
+            </div>
+          )}
 
           {/* Official CISA KEV & FIRST.org EPSS Live CVE Intelligence */}
           {(cveLoading || cveData) && (

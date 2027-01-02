@@ -34,6 +34,13 @@ import {
   matchAlertToStack,
   saveGuestStack,
 } from "./utils/stackMatcher";
+import {
+  getAlertTriage,
+  loadTriageMap,
+  saveTriageMap,
+  type TriageMap,
+  type TriageStatus,
+} from "./utils/triageStore";
 import { ChartSkeleton, KpiSkeleton, TableSkeleton } from "./components/Skeletons";
 import { EmptyState } from "./components/EmptyState";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
@@ -74,6 +81,7 @@ export function App() {
   const [myStackOnly, setMyStackOnly] = useState(false);
   const [kevOnly, setKevOnly] = useState(false);
   const [kevCveIds, setKevCveIds] = useState<Set<string>>(() => new Set());
+  const [triageMap, setTriageMap] = useState<TriageMap>(() => loadTriageMap());
   const [unreadAlertCount, setUnreadAlertCount] = useState(0);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>("");
@@ -414,6 +422,40 @@ export function App() {
     setActiveTab("feed");
   };
 
+  // Permalink support: auto-open alert drawer when visited with /?alert=<id>
+  useEffect(() => {
+    if (allAlerts.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const idParam = Number(params.get("alert"));
+    if (!idParam || Number.isNaN(idParam)) return;
+    const found = allAlerts.find((a) => a.id === idParam);
+    if (found) {
+      setSelectedAlert(found);
+      params.delete("alert");
+      const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
+      window.history.replaceState({}, "", nextUrl);
+    }
+  }, [allAlerts]);
+
+  const handleUpdateTriage = useCallback(
+    (alertId: number, status: TriageStatus, note: string) => {
+      setTriageMap((prev) => {
+        const next: TriageMap = {
+          ...prev,
+          [alertId]: {
+            status,
+            note,
+            updatedAt: new Date().toISOString(),
+          },
+        };
+        saveTriageMap(next);
+        return next;
+      });
+      showToast(`Triage updated to ${status}.`, "success");
+    },
+    [showToast]
+  );
+
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTERS);
     setMyStackOnly(false);
@@ -668,6 +710,7 @@ export function App() {
                         title="Recent Priority Alerts"
                         stackItems={stackItems}
                         kevCveIds={kevCveIds}
+                        triageMap={triageMap}
                         onSelect={setSelectedAlert}
                         onToggleBookmark={handleToggleBookmark}
                       />
@@ -743,6 +786,7 @@ export function App() {
                   }
                   stackItems={stackItems}
                   kevCveIds={kevCveIds}
+                  triageMap={triageMap}
                   onSelect={setSelectedAlert}
                   onToggleBookmark={handleToggleBookmark}
                 />
@@ -884,6 +928,8 @@ export function App() {
       <ThreatDrawer
         alert={selectedAlert}
         stackItems={stackItems}
+        triageRecord={selectedAlert ? getAlertTriage(triageMap, selectedAlert.id) : undefined}
+        onUpdateTriage={handleUpdateTriage}
         onClose={() => setSelectedAlert(null)}
         onToggleBookmark={handleToggleBookmark}
         onCopied={(msg) => showToast(msg, "success")}

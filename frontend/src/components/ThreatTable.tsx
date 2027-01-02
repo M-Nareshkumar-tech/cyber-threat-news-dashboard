@@ -4,6 +4,7 @@ import type { ThreatAlert } from "../types/threat";
 import { SeverityBadge, ThreatTypeBadge } from "./Badges";
 import { matchAlertToStack } from "../utils/stackMatcher";
 import { clusterAlerts } from "../utils/storyClusterer";
+import { TRIAGE_META, type TriageMap } from "../utils/triageStore";
 
 const KEV_CVE_RE = /\bCVE-\d{4}-\d{4,7}\b/gi;
 
@@ -23,6 +24,7 @@ interface ThreatTableProps {
   title?: string;
   stackItems?: string[];
   kevCveIds?: Set<string>;
+  triageMap?: TriageMap;
   onSelect: (alert: ThreatAlert) => void;
   onToggleBookmark: (id: number) => void;
 }
@@ -55,6 +57,7 @@ export function ThreatTable({
   title = "Threat Alerts Feed",
   stackItems = [],
   kevCveIds,
+  triageMap,
   onSelect,
   onToggleBookmark,
 }: ThreatTableProps) {
@@ -182,6 +185,8 @@ export function ThreatTable({
                 const isHigh = alert.severity === "High";
                 const stackMatches = matchAlertToStack(alert, stackItems);
                 const kevHit = findKevHit(alert, kevCveIds);
+                const triage = triageMap?.[alert.id];
+                const showTriage = triage && triage.status !== "new";
                 const cluster = groupSimilar ? displayedClusters[rowIdx] : null;
                 const hasRelated = Boolean(cluster && cluster.related.length > 0);
                 const isExpanded = Boolean(cluster && expandedClusters.has(cluster.id));
@@ -220,6 +225,14 @@ export function ThreatTable({
                               {cluster.sources.length} source{cluster.sources.length !== 1 ? "s" : ""} ·{" "}
                               {cluster.related.length + 1} reports
                             </button>
+                          )}
+                          {showTriage && (
+                            <span
+                              className={`shrink-0 inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-mono font-medium ${TRIAGE_META[triage.status].badgeClass}`}
+                            >
+                              <span className={`h-1.5 w-1.5 rounded-full ${TRIAGE_META[triage.status].dot}`} />
+                              {TRIAGE_META[triage.status].label}
+                            </span>
                           )}
                           {kevHit && (
                             <span
@@ -342,6 +355,8 @@ export function ThreatTable({
             const isHigh = alert.severity === "High";
             const stackMatches = matchAlertToStack(alert, stackItems);
             const kevHit = findKevHit(alert, kevCveIds);
+            const triage = triageMap?.[alert.id];
+            const showTriage = triage && triage.status !== "new";
             return (
               <article
                 key={alert.id}
@@ -379,6 +394,14 @@ export function ThreatTable({
                 </div>
 
                 <div className="flex-1 space-y-1.5">
+                  {showTriage && (
+                    <span
+                      className={`inline-flex items-center gap-1 mr-1.5 rounded border px-1.5 py-0.5 text-[10px] font-mono font-medium ${TRIAGE_META[triage.status].badgeClass}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${TRIAGE_META[triage.status].dot}`} />
+                      {TRIAGE_META[triage.status].label}
+                    </span>
+                  )}
                   {kevHit && (
                     <span
                       title={`Verified in CISA Known Exploited Vulnerabilities catalog (${kevHit})`}
