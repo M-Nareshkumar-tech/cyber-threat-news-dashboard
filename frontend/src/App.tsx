@@ -274,9 +274,11 @@ export function App() {
   }, []);
 
   const hasInitialUnfilteredLoadRef = useRef(false);
+  const threatsRequestIdRef = useRef(0);
 
   const loadThreats = useCallback(
     async (bookmarkedOnly = false) => {
+      const requestId = ++threatsRequestIdRef.current;
       const isDefaultUnfiltered =
         !bookmarkedOnly &&
         filters.severity === "All" &&
@@ -308,12 +310,17 @@ export function App() {
           1,
           5000
         );
+        // Ignore stale out-of-order responses when user clicks filter pills rapidly
+        if (requestId !== threatsRequestIdRef.current) return;
         setThreats(res.items);
       } catch (err) {
+        if (requestId !== threatsRequestIdRef.current) return;
         setError(err instanceof Error ? err.message : "Failed to load threat alerts.");
       } finally {
-        setIsTableLoading(false);
-        setIsLoading(false);
+        if (requestId === threatsRequestIdRef.current) {
+          setIsTableLoading(false);
+          setIsLoading(false);
+        }
       }
     },
     [filters.severity, filters.threat_type, filters.source, filters.sort, debouncedQuery, allAlerts]
@@ -988,7 +995,7 @@ export function App() {
           )}
         </main>
 
-        <footer className="px-6 py-4 border-t border-slate-200/80 dark:border-white/[0.06] text-xs text-slate-500 dark:text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <footer className="px-6 py-4 pb-20 sm:pb-4 sm:pr-32 border-t border-slate-200/80 dark:border-white/[0.06] text-xs text-slate-500 dark:text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>
             Cyber Threat News Dashboard · Built by{" "}
             <strong className="text-slate-700 dark:text-slate-300">Naresh Kumar M</strong>{" "}
