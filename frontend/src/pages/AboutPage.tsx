@@ -113,6 +113,8 @@ export function AboutPage() {
           <img
             src="/images/about-platform-visual.jpg"
             alt="Global threat intelligence radar globe visualization"
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div

@@ -70,6 +70,8 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
           <img
             src="/images/auth-shield-banner.jpg"
             alt="ThreatWatch security shield"
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-center opacity-85"
           />
           <div

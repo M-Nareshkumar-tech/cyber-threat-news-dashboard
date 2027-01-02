@@ -73,6 +73,8 @@ export function OverviewHero({
         src="/images/soc-hero-banner.jpg"
         alt=""
         aria-hidden="true"
+        loading="eager"
+        decoding="async"
         className="pointer-events-none select-none absolute inset-y-0 right-0 h-full w-full sm:w-2/3 object-cover object-right opacity-[0.12] dark:opacity-[0.38] transition-opacity"
       />
       <div

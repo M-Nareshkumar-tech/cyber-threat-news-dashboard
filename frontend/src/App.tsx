@@ -49,6 +49,41 @@ import { IocExplorerPage } from "./pages/IocExplorerPage";
 import { AlertRulesPage } from "./pages/AlertRulesPage";
 import { CampaignsPage } from "./pages/CampaignsPage";
 
+const SWR_CACHE_KEY = "threatwatch_swr_v1";
+
+interface SwrCache {
+  analytics: AnalyticsResponse | null;
+  sources: string[];
+  alerts: ThreatAlert[];
+  lastSyncedAt: string | null;
+  statusMessage: string;
+}
+
+function readSwrCache(): SwrCache | null {
+  try {
+    const raw = localStorage.getItem(SWR_CACHE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as SwrCache;
+  } catch {
+    return null;
+  }
+}
+
+function writeSwrCache(data: SwrCache): void {
+  try {
+    localStorage.setItem(
+      SWR_CACHE_KEY,
+      JSON.stringify({
+        ...data,
+        // Cap cached alerts at 200 to keep localStorage fast and compact (~150 KB)
+        alerts: data.alerts.slice(0, 200),
+      })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 const INITIAL_FILTERS: ThreatFilters = {
   q: "",
   severity: "All",
@@ -63,10 +98,18 @@ export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
 
-  const [analytics, setAnalytics] = useState<AnalyticsResponse | null>(null);
-  const [allAlerts, setAllAlerts] = useState<ThreatAlert[]>([]);
-  const [threats, setThreats] = useState<ThreatAlert[]>([]);
-  const [sources, setSources] = useState<string[]>([]);
+  const [analytics, setAnalytics] = useState<AnalyticsResponse | null>(
+    () => readSwrCache()?.analytics ?? null
+  );
+  const [allAlerts, setAllAlerts] = useState<ThreatAlert[]>(
+    () => readSwrCache()?.alerts ?? []
+  );
+  const [threats, setThreats] = useState<ThreatAlert[]>(
+    () => readSwrCache()?.alerts ?? []
+  );
+  const [sources, setSources] = useState<string[]>(
+    () => readSwrCache()?.sources ?? []
+  );
   const [filters, setFilters] = useState<ThreatFilters>(INITIAL_FILTERS);
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
@@ -90,7 +133,7 @@ export function App() {
     null
   );
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => !readSwrCache()?.analytics);
   const [isTableLoading, setIsTableLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [autoSync, setAutoSync] = useState<boolean>(() => {
@@ -201,24 +244,59 @@ export function App() {
       ]);
       setAnalytics(analyticsRes);
       setSources(sourcesRes);
+      const syncedAt = statusRes?.last_synced_at ?? analyticsRes.last_synced_at ?? null;
+      const msg = statusRes?.status_message ?? "";
+      setLastSyncedAt(syncedAt);
+      if (statusRes) {
+        setStatusMessage(msg);
+      }
       if (allAlertsRes) {
         setAllAlerts(allAlertsRes.items);
+        // Reuse single response for unfiltered views to cut initial payload in HALF
+        setThreats((prev) => (prev.length <= 200 ? allAlertsRes.items : prev));
+        writeSwrCache({
+          analytics: analyticsRes,
+          sources: sourcesRes,
+          alerts: allAlertsRes.items,
+          lastSyncedAt: syncedAt,
+          statusMessage: msg,
+        });
       }
-      setLastSyncedAt(statusRes?.last_synced_at ?? analyticsRes.last_synced_at ?? null);
-      if (statusRes) {
-        setStatusMessage(statusRes.status_message);
-      }
+      setIsLoading(false);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
           : "Unable to connect to backend API. Ensure FastAPI is running on port 8000."
       );
+      setIsLoading(false);
     }
   }, []);
 
+  const hasInitialUnfilteredLoadRef = useRef(false);
+
   const loadThreats = useCallback(
     async (bookmarkedOnly = false) => {
+      const isDefaultUnfiltered =
+        !bookmarkedOnly &&
+        filters.severity === "All" &&
+        filters.threat_type === "All" &&
+        filters.source === "All" &&
+        filters.sort === "newest" &&
+        debouncedQuery.trim() === "";
+
+      // Skip redundant duplicate /api/threats call on initial mount (loadCoreData handles it!)
+      if (!hasInitialUnfilteredLoadRef.current && isDefaultUnfiltered) {
+        hasInitialUnfilteredLoadRef.current = true;
+        return;
+      }
+      hasInitialUnfilteredLoadRef.current = true;
+
+      if (isDefaultUnfiltered && allAlerts.length > 0) {
+        setThreats(allAlerts);
+        return;
+      }
+
       setIsTableLoading(true);
       try {
         const res = await api.fetchThreats(
@@ -238,7 +316,7 @@ export function App() {
         setIsLoading(false);
       }
     },
-    [filters.severity, filters.threat_type, filters.source, filters.sort, debouncedQuery]
+    [filters.severity, filters.threat_type, filters.source, filters.sort, debouncedQuery, allAlerts]
   );
 
   useEffect(() => {

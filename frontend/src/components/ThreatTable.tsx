@@ -95,6 +95,27 @@ export function ThreatTable({
     : alerts.slice(0, visibleCount);
   const remaining = Math.max(0, totalItems - displayedAlerts.length);
 
+  // Precompute stack & KEV matches once per displayed slice (eliminates regex work inside .map())
+  const stackMatchesById = useMemo(() => {
+    const map = new Map<number, string[]>();
+    if (stackItems.length === 0) return map;
+    for (const a of displayedAlerts) {
+      const m = matchAlertToStack(a, stackItems);
+      if (m.length > 0) map.set(a.id, m);
+    }
+    return map;
+  }, [displayedAlerts, stackItems]);
+
+  const kevHitById = useMemo(() => {
+    const map = new Map<number, string>();
+    if (!kevCveIds || kevCveIds.size === 0) return map;
+    for (const a of displayedAlerts) {
+      const hit = findKevHit(a, kevCveIds);
+      if (hit) map.set(a.id, hit);
+    }
+    return map;
+  }, [displayedAlerts, kevCveIds]);
+
   const toggleCluster = (clusterId: string) => {
     setExpandedClusters((prev) => {
       const next = new Set(prev);
@@ -183,8 +204,8 @@ export function ThreatTable({
             <tbody className="divide-y divide-[#e5eaf1] dark:divide-white/[0.06]">
               {displayedAlerts.map((alert, rowIdx) => {
                 const isHigh = alert.severity === "High";
-                const stackMatches = matchAlertToStack(alert, stackItems);
-                const kevHit = findKevHit(alert, kevCveIds);
+                const stackMatches = stackMatchesById.get(alert.id) ?? [];
+                const kevHit = kevHitById.get(alert.id) ?? null;
                 const triage = triageMap?.[alert.id];
                 const showTriage = triage && triage.status !== "new";
                 const cluster = groupSimilar ? displayedClusters[rowIdx] : null;
@@ -353,8 +374,8 @@ export function ThreatTable({
         <div className="p-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {displayedAlerts.map((alert) => {
             const isHigh = alert.severity === "High";
-            const stackMatches = matchAlertToStack(alert, stackItems);
-            const kevHit = findKevHit(alert, kevCveIds);
+            const stackMatches = stackMatchesById.get(alert.id) ?? [];
+            const kevHit = kevHitById.get(alert.id) ?? null;
             const triage = triageMap?.[alert.id];
             const showTriage = triage && triage.status !== "new";
             return (
