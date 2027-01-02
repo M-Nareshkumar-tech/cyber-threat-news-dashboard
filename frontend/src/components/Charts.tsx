@@ -181,7 +181,7 @@ export function ThreatTrendAreaChart({ analytics, darkMode }: ChartsProps) {
       </div>
       <div className="h-[250px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={analytics.trend_7d} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
+          <AreaChart data={analytics.trend_7d} margin={{ top: 10, right: 24, left: -18, bottom: 0 }}>
             <defs>
               <linearGradient id="totalGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.22} />
